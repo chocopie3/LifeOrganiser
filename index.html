@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Harshini’s Life Planner</title>
+
+	<!-- Google Fonts -->
+	<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+
+	<!-- Tailwind (CDN for prototype) -->
+	<script src="https://cdn.tailwindcss.com"></script>
+
+	<style>
+		:root { --card-bg: #fff7fb; --accent: #f7b7d2; --bg-from:#fff1f6; --bg-to:#fff7ed; }
+		/* Theme variable sets (expandable) */
+		[data-theme="pastel"] { --card-bg: #fff7fb; --accent: #f7b7d2; --bg-from: #fff1f6; --bg-to: #fff7ed; color: inherit; }
+		[data-theme="minimal"] { --card-bg: #ffffff; --accent: #cbd5e1; --bg-from: #f8fafc; --bg-to: #ffffff; color: inherit; }
+		[data-theme="lavender"] { --card-bg: #f7f0ff; --accent: #cdb4ff; --bg-from:#f3e8ff; --bg-to:#e9d5ff; color: inherit; }
+		[data-theme="mint"] { --card-bg: #f0fff6; --accent: #a7f3d0; --bg-from:#f0fdf4; --bg-to:#e6fffa; color: inherit; }
+		[data-theme="peach"] { --card-bg: #fff6f0; --accent: #ffb4a2; --bg-from:#fff6ed; --bg-to:#fff1e6; color: inherit; }
+		[data-theme="cozy"] { --card-bg: #fffaf0; --accent: #ffd6a5; --bg-from:#fff7ed; --bg-to:#fff3e0; color: inherit; }
+		[data-theme="bold"] { --card-bg: #fff3f3; --accent: #ff6b6b; --bg-from:#fff1f1; --bg-to:#ffecec; color: inherit; }
+		[data-theme="night"] { --card-bg: #0b1220; --accent: #7c3aed; --bg-from:#071022; --bg-to:#0f172a; color: #e6eef8; }
+
+		/* Use CSS variables for the full-page background so theme changes immediately reflect */
+		body#body {
+			font-family: 'Quicksand', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+			background: linear-gradient(135deg, var(--bg-from), var(--bg-to));
+			transition: background 300ms ease, color 200ms ease;
+		}
+		.card { background: var(--card-bg); border-radius: 14px; box-shadow: 0 6px 18px rgba(16,24,40,0.06); color: inherit; }
+		.accent { color: var(--accent); }
+		.small-muted { color: rgba(107,114,128,0.9); font-size: .9rem; }
+
+		.btn {
+			padding: 0.25rem 0.75rem;
+			border-radius: 0.375rem;
+			background-color: rgba(255,255,255,0.9);
+			border: 1px solid rgba(0,0,0,0.04);
+			font-size: 0.875rem;
+			color: inherit;
+		}
+		/* Small consistent style for inline action buttons (Clear/Delete) */
+		.action-btn {
+			padding: 0.28rem 0.6rem;
+			border-radius: 0.375rem;
+			font-size: 0.82rem;
+			background: rgba(255,255,255,0.9);
+			border: 1px solid rgba(0,0,0,0.06);
+			color: inherit;
+			cursor: pointer;
+		}
+		.inline-controls { display:flex; gap:0.5rem; align-items:center; }
+		.list-toolbar button { margin-right:0.35rem; }
+		.custom-list { border:1px dashed rgba(0,0,0,0.05); padding:0.45rem; border-radius:8px; background:rgba(255,255,255,0.6); }
+
+		/* layout tweaks to keep action buttons aligned */
+		.flex-gap { display:flex; gap:0.5rem; align-items:center; }
+	</style>
+</head>
+<body id="body" class="min-h-screen p-6">
+	<!-- Header -->
+	<header class="max-w-6xl mx-auto mb-6 flex items-center justify-between">
+		<div>
+			<h1 class="text-2xl font-semibold">Harshini’s Life Planner</h1>
+			<p class="small-muted">A gentle, customizable planner for daily joy ✨</p>
+		</div>
+		<div class="flex items-center space-x-3">
+			<select id="themeSelect" class="rounded px-2 py-1 border">
+				<!-- options populated dynamically -->
+			</select>
+			<input type="date" id="datePicker" class="rounded border px-2 py-1" />
+		</div>
+	</header>
+
+	<!-- Main layout -->
+	<main class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-5">
+		<!-- Left column: Timetable & Quick modules -->
+		<section class="lg:col-span-1 space-y-5">
+			<!-- Timetable -->
+			<div class="card p-4">
+				<div class="flex justify-between items-center">
+					<h2 class="font-semibold">Weekly Timetable</h2>
+					<button id="editTemplateBtn" class="text-sm small-muted">Edit template</button>
+				</div>
+				<div id="timetableView" class="mt-3 grid grid-cols-1 gap-2">
+					<!-- ...existing code... -->
+				</div>
+				<hr class="my-3" />
+				<div class="text-sm small-muted">Override for selected date</div>
+				<input id="overrideInput" placeholder="Add comma-separated blocks: School, Dog, Study, Play" class="w-full rounded border px-2 py-1 mt-2" />
+				<div class="mt-2 flex gap-2">
+					<button id="saveOverride" class="px-3 py-1 rounded bg-pink-200 text-sm">Save override</button>
+					<button id="delOverride" class="px-3 py-1 rounded bg-white/70 border text-sm small-muted">Delete override</button>
+				</div>
+			</div>
+
+			<!-- Dog care -->
+			<div class="card p-4">
+				<h3 class="font-semibold">Dog Care — Lhasa Apso 🐶</h3>
+				<p class="small-muted">Daily checklist</p>
+				<ul id="dogList" class="mt-3 space-y-2">
+					<!-- ...existing code... -->
+				</ul>
+				<div class="mt-3 flex gap-2">
+					<input id="newDogItem" class="flex-1 rounded border px-2 py-1" placeholder="Add task (e.g., Brush fur)" />
+					<button id="addDogItem" class="px-3 py-1 rounded bg-rose-200">Add</button>
+					<button id="clearDogItems" class="px-3 py-1 rounded bg-white/70 border small-muted">Clear all</button>
+				</div>
+			</div>
+
+			<!-- Beauty tracker (simple) -->
+			<div class="card p-4">
+				<h3 class="font-semibold">Beauty & Self-Care</h3>
+				<p class="small-muted">Habits & streaks (editable)</p>
+				<div class="mt-2 grid grid-cols-2 gap-2">
+					<label class="flex items-center gap-2"><input type="checkbox" class="beautyChk" data-key="hydrate"> Hydrate</label>
+					<label class="flex items-center gap-2"><input type="checkbox" class="beautyChk" data-key="sleep"> Sleep 8+ hrs</label>
+					<label class="flex items-center gap-2"><input type="checkbox" class="beautyChk" data-key="cleanse"> Skin cleanse</label>
+					<label class="flex items-center gap-2"><input type="checkbox" class="beautyChk" data-key="brush"> Brush hair</label>
+				</div>
+			</div>
+		</section>
+
+		<!-- Middle column: Daily planner -->
+		<section class="lg:col-span-1">
+			<div class="card p-4">
+				<div class="flex justify-between items-center">
+					<h2 class="font-semibold">Daily Planner</h2>
+					<div class="small-muted">Auto-loads timetable unless overridden</div>
+				</div>
+
+				<!-- To-do list -->
+				<div class="mt-4">
+					<div class="flex justify-between items-center">
+						<h3 class="font-medium">To-do</h3>
+						<button id="clearTodos" class="text-sm small-muted">Clear</button>
+					</div>
+					<ul id="todoList" class="mt-3 space-y-2">
+						<!-- ...existing code... -->
+					</ul>
+					<div class="mt-3 flex gap-2">
+						<input id="newTodo" class="flex-1 rounded border px-2 py-1" placeholder="Add a to-do (e.g., Finish homework)" />
+						<button id="addTodo" class="px-3 py-1 rounded bg-rose-200">Add</button>
+					</div>
+				</div>
+
+				<!-- Hour-by-hour schedule (simple) -->
+				<div class="mt-4">
+					<h3 class="font-medium">Hour-by-hour</h3>
+					<div id="hourSchedule" class="mt-2 grid grid-cols-3 gap-2 text-sm small-muted">
+						<!-- ...existing code... -->
+					</div>
+				</div>
+			</div>
+
+			<!-- Creative hub -->
+			<div class="card p-4 mt-5">
+				<h3 class="font-semibold">Creative Activity Hub 🎨</h3>
+				<p class="small-muted">Spin the wheel or save an idea</p>
+				<div class="mt-3 flex gap-2">
+					<button id="spinBtn" class="px-3 py-1 rounded bg-rose-200">Spin</button>
+					<input id="saveIdea" class="flex-1 rounded border px-2 py-1" placeholder="Save creative idea" />
+					<button id="addIdea" class="px-3 py-1 rounded bg-white/70 border">Add</button>
+				</div>
+				<ul id="ideas" class="mt-3 space-y-2 small-muted"></ul>
+			</div>
+
+			<!-- Custom Lists (new) -->
+			<div class="card p-4 mt-5" id="customListsCard">
+				<div class="flex justify-between items-center">
+					<h3 class="font-semibold">Custom Lists ✨</h3>
+					<div class="small-muted text-sm">Create checklists, bullets, numbered lists</div>
+				</div>
+
+				<div class="mt-3 space-y-2">
+					<input id="listTitle" placeholder="List title (e.g., Morning routine)" class="w-full rounded border px-2 py-1" />
+					<div class="mt-2 flex items-center gap-2">
+						<select id="listType" class="rounded border px-2 py-1">
+							<option value="checklist">Checklist (checkboxes)</option>
+							<option value="bulleted">Bulleted</option>
+							<option value="numbered">Numbered</option>
+						</select>
+
+						<!-- Optional-first-item removed: lists start empty -->
+					</div>
+
+					<div class="mt-2 flex gap-2 inline-controls">
+						<button id="addListBtn" class="px-3 py-1 rounded bg-rose-200">Add List</button>
+						<button id="clearAllLists" class="action-btn small-muted">Clear all lists</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- New container: each custom list will be its own card here -->
+			<div id="userListsContainer" class="mt-4 space-y-3">
+				<!-- individual user-created list cards will be rendered here -->
+			</div>
+		</section>
+
+		<!-- Right column: Study, Pomodoro, It Girl -->
+		<section class="lg:col-span-1 space-y-5">
+			<div class="card p-4">
+				<h3 class="font-semibold">Study Quick Notes</h3>
+				<textarea id="quickNotes" rows="5" class="mt-2 w-full rounded border px-2 py-2" placeholder="Subject goals, quick methods..."></textarea>
+				<div class="mt-3 flex gap-2">
+					<button id="saveNotes" class="px-3 py-1 rounded bg-pink-200">Save</button>
+					<button id="loadNotes" class="px-3 py-1 rounded bg-white/70 border">Load</button>
+					<button id="viewNotesBtn" class="px-3 py-1 rounded bg-white/70 border small-muted">View notes</button>
+				</div>
+			</div>
+
+			<!-- Pomodoro -->
+			<div class="card p-4">
+				<h3 class="font-semibold">Pomodoro Timer</h3>
+				<div class="mt-2 flex items-center gap-3">
+					<div id="timerDisplay" class="text-2xl font-mono">25:00</div>
+					<div class="flex gap-2">
+						<button id="startTimer" class="px-3 py-1 rounded bg-rose-200">Start</button>
+						<button id="pauseTimer" class="px-3 py-1 rounded bg-white/70 border">Pause</button>
+						<button id="resetTimer" class="px-3 py-1 rounded bg-white/70 border">Reset</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- It Girl Vibes -->
+			<div class="card p-4">
+				<h3 class="font-semibold">It-Girl Vibes ✨</h3>
+				<p class="small-muted">Affirmations & journal</p>
+				<input id="affirmation" placeholder="Write an affirmation" class="w-full rounded border px-2 py-1 mt-2" />
+				<button id="saveAff" class="mt-2 px-3 py-1 rounded bg-rose-200">Save</button>
+				<textarea id="journal" rows="4" class="mt-3 w-full rounded border px-2 py-2" placeholder="Today I feel..."></textarea>
+				<div class="mt-2 flex gap-2">
+					<button id="saveJournal" class="px-3 py-1 rounded bg-white/70 border">Save Journal</button>
+					<button id="viewJournalsBtn" class="px-3 py-1 rounded bg-white/70 border small-muted">View journals</button>
+				</div>
+			</div>
+
+			<!-- Notes / Journals overlay page (hidden by default) -->
+			<div id="notesPage" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:60; padding:48px; overflow:auto;">
+				<div style="max-width:1000px; margin:0 auto;">
+					<div class="card p-4">
+						<div class="flex items-center justify-between">
+							<h2 class="text-lg font-semibold">Saved Notes & Journals</h2>
+							<div class="flex gap-2">
+								<button id="closeNotesPage" class="action-btn">Back</button>
+							</div>
+						</div>
+
+						<div class="mt-3 flex gap-2">
+							<button id="tabNotes" class="px-3 py-1 action-btn">Notes history</button>
+							<button id="tabJournals" class="px-3 py-1 action-btn">Journals history</button>
+							<button id="clearAllHistory" class="px-3 py-1 action-btn small-muted">Clear all history</button>
+						</div>
+
+						<hr class="my-3" />
+						<div id="notesContent" class="space-y-3 small-muted">
+							<!-- dynamically rendered lists -->
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<!-- Minimal footer -->
+	<footer class="max-w-6xl mx-auto mt-8 text-center small-muted">Prototype — expand to React / Firebase when ready</footer>
+
+	<script>
+		// filepath note: changes limited to logic blocks; other modules remain as before
+		// Simple prototype JS: localStorage-backed modules, theme, timer, spin, add/remove items
+		const LS = {
+			todos: 'lp_todos',
+			dogs: 'lp_dogs',
+			theme: 'lp_theme',
+			overrides: 'lp_overrides',
+			notes: 'lp_notes',
+			ideas: 'lp_ideas',
+			aff: 'lp_aff',
+			journal: 'lp_journal',
+			customLists: 'lp_custom_lists',
+			notesHistory: 'lp_notes_history',
+			journalHistory: 'lp_journal_history'
+		};
+
+		// Default timetable template
+		const defaultTemplate = {
+			weekday: ['School', 'Dog', 'Study', 'Play'],
+			weekend: ['Sleep in', 'Dog', 'Creative', 'Family']
+		};
+
+		// Helpers (robust loadJSON)
+		const el = id => document.getElementById(id);
+		const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+		const loadJSON = (k) => {
+			try {
+				const raw = localStorage.getItem(k);
+				if (!raw) return null;
+				return JSON.parse(raw);
+			} catch (err) { return null; }
+		};
+
+		// Theme population and application (unchanged but ensures theme vars control bg)
+		const themeSelect = el('themeSelect');
+		const bodyEl = el('body');
+		const themes = [
+			{ key: 'pastel', label: 'Pastel' },
+			{ key: 'minimal', label: 'Minimal' },
+			{ key: 'lavender', label: 'Lavender' },
+			{ key: 'mint', label: 'Mint' },
+			{ key: 'peach', label: 'Peach' },
+			{ key: 'cozy', label: 'Cozy' },
+			{ key: 'bold', label: 'Bold' },
+			{ key: 'night', label: 'Night' }
+		];
+		(function populateThemeSelect(){ themeSelect.innerHTML = themes.map(t => `<option value="${t.key}">${t.label}</option>`).join(''); })();
+		function applyTheme(t) {
+			const found = themes.find(x => x.key === t) ? t : 'pastel';
+			bodyEl.setAttribute('data-theme', found);
+			saveJSON(LS.theme, found);
+		}
+		themeSelect.addEventListener('change', e => applyTheme(e.target.value));
+		(function initTheme(){
+			const t = loadJSON(LS.theme) || 'pastel';
+			themeSelect.value = t;
+			applyTheme(t);
+		})();
+
+		// Ensure date input has a value
+		const datePicker = el('datePicker');
+		try { datePicker.valueAsDate = new Date(); } catch(e){ /* ignore */ }
+		if (!datePicker.value) datePicker.value = new Date().toISOString().split('T')[0];
+
+		// Timetable and overrides: unchanged except ensuring renderHourBlocks called
+		const overrideInput = el('overrideInput'), saveOverrideBtn = el('saveOverride');
+		function renderTimetableForDate(date) {
+			const day = new Date(date).getDay();
+			const overrides = loadJSON(LS.overrides) || {};
+			const key = date;
+			let blocks = overrides[key];
+			if (!blocks) blocks = (day === 0 || day === 6) ? defaultTemplate.weekend : defaultTemplate.weekday;
+			const view = el('timetableView');
+			view.innerHTML = '';
+			blocks.forEach(b => {
+				const div = document.createElement('div');
+				div.className = 'flex items-center justify-between bg-white/60 px-3 py-2 rounded';
+				div.innerHTML = `<div>${b}</div><div class="small-muted text-xs">${Math.floor(Math.random()*3)+1}h</div>`;
+				view.appendChild(div);
+			});
+			overrideInput.value = (overrides[key] || []).join(', ');
+		}
+		datePicker.addEventListener('change', ()=> { renderTimetableForDate(datePicker.value); renderHourBlocks(); });
+		saveOverrideBtn.addEventListener('click', () => {
+			const d = datePicker.value;
+			if (!d) return alert('Pick a date');
+			const arr = overrideInput.value.split(',').map(s=>s.trim()).filter(Boolean);
+			const overrides = loadJSON(LS.overrides) || {};
+			if (arr.length) overrides[d] = arr; else delete overrides[d];
+			saveJSON(LS.overrides, overrides);
+			renderTimetableForDate(d);
+			renderHourBlocks();
+		});
+		el('delOverride').addEventListener('click', ()=> {
+			const d = datePicker.value;
+			const overrides = loadJSON(LS.overrides) || {};
+			if (!overrides[d]) return alert('No override set for this date');
+			if (!confirm('Delete override for ' + d + '?')) return;
+			delete overrides[d];
+			saveJSON(LS.overrides, overrides);
+			renderTimetableForDate(d);
+			renderHourBlocks();
+		});
+		renderTimetableForDate(datePicker.value);
+
+		// TODOS: consistent persistence and delete confirm
+		const todoList = el('todoList'), newTodo = el('newTodo'), addTodo = el('addTodo'), clearTodos = el('clearTodos');
+		function renderTodos() {
+			const items = loadJSON(LS.todos) || [];
+			todoList.innerHTML = '';
+			items.forEach((t,i) => {
+				const li = document.createElement('li');
+				li.className = 'flex items-center justify-between';
+				li.innerHTML = `<label class="flex items-center gap-2"><input type="checkbox" data-i="${i}" ${t.done?'checked':''}/> <span>${t.text}</span></label>
+					<div class="flex gap-2"><button data-del="${i}" class="action-btn">Del</button></div>`;
+				todoList.appendChild(li);
+			});
+		}
+		addTodo.addEventListener('click', () => {
+			const v = newTodo.value.trim(); if (!v) return;
+			const items = loadJSON(LS.todos) || [];
+			items.push({text:v, done:false});
+			saveJSON(LS.todos, items); newTodo.value=''; renderTodos();
+		});
+		todoList.addEventListener('click', e => {
+			if (e.target.dataset.i !== undefined) { // checkbox click also appears here in some browsers
+				const idx = +e.target.dataset.i;
+				const items = loadJSON(LS.todos) || [];
+				items[idx].done = !items[idx].done;
+				saveJSON(LS.todos, items); renderTodos();
+			} else if (e.target.dataset.del !== undefined) {
+				const idx = +e.target.dataset.del;
+				if (!confirm('Delete this to-do?')) return;
+				const items = loadJSON(LS.todos) || [];
+				items.splice(idx,1); saveJSON(LS.todos, items); renderTodos();
+			}
+		});
+		clearTodos.addEventListener('click', () => { if (!confirm('Clear all to-dos?')) return; saveJSON(LS.todos, []); renderTodos(); });
+		renderTodos();
+
+		// DOG care: avoid overwriting saved data accidentally (only set defaults if nothing saved)
+		const dogList = el('dogList'), newDogItem = el('newDogItem'), addDogItem = el('addDogItem');
+		function renderDog() {
+			let items = loadJSON(LS.dogs);
+			if (!items) {
+				items = [{text:'Feed', done:false},{text:'Walk', done:false},{text:'Brush', done:false}];
+				saveJSON(LS.dogs, items);
+			}
+			dogList.innerHTML = '';
+			items.forEach((t,i)=> {
+				const li = document.createElement('li');
+				li.className = 'flex items-center justify-between';
+				li.innerHTML = `<label class="flex items-center gap-2"><input type="checkbox" data-di="${i}" ${t.done?'checked':''}/> <span>${t.text}</span></label>
+				<div><button data-dd="${i}" class="action-btn">Del</button></div>`;
+				dogList.appendChild(li);
+			});
+		}
+		addDogItem.addEventListener('click', () => {
+			const v = newDogItem.value.trim(); if (!v) return;
+			const items = loadJSON(LS.dogs) || [];
+			items.push({text:v, done:false}); saveJSON(LS.dogs, items); newDogItem.value=''; renderDog();
+		});
+		dogList.addEventListener('click', e => {
+			if (e.target.dataset.di !== undefined) {
+				const idx = +e.target.dataset.di; const items = loadJSON(LS.dogs) || []; items[idx].done = !items[idx].done; saveJSON(LS.dogs, items); renderDog();
+			} else if (e.target.dataset.dd !== undefined) {
+				const idx = +e.target.dataset.dd;
+				if (!confirm('Delete this dog task?')) return;
+				const items = loadJSON(LS.dogs) || []; items.splice(idx,1); saveJSON(LS.dogs, items); renderDog();
+			}
+		});
+		el('clearDogItems').addEventListener('click', ()=> { if (!confirm('Clear all dog tasks?')) return; saveJSON(LS.dogs, []); renderDog(); });
+		renderDog();
+
+		// Quick notes saving (persisted)
+		const quickNotes = el('quickNotes'), saveNotes = el('saveNotes'), loadNotes = el('loadNotes');
+		saveNotes.addEventListener('click', ()=> {
+			const val = quickNotes.value || '';
+			// save current quick notes
+			saveJSON(LS.notes, val);
+			// push to history (avoid pushing empty entries)
+			if (val.trim()) {
+				const hist = loadJSON(LS.notesHistory) || [];
+				hist.unshift({ text: val, ts: Date.now() });
+				saveJSON(LS.notesHistory, hist);
+			}
+			alert('Saved');
+		});
+		loadNotes.addEventListener('click', ()=> { quickNotes.value = loadJSON(LS.notes) || ''; });
+		// Auto-load quick notes at init
+		quickNotes.value = loadJSON(LS.notes) || '';
+
+		// Journal save: push to journal history as well
+		el('saveJournal').addEventListener('click', ()=> {
+			const text = el('journal').value || '';
+			saveJSON(LS.journal, text);
+			if (text.trim()) {
+				const h = loadJSON(LS.journalHistory) || [];
+				h.unshift({ text, ts: Date.now() });
+				saveJSON(LS.journalHistory, h);
+			}
+			alert('Journal saved');
+		});
+
+		// --- Notes page UI logic ---
+		const notesPage = el('notesPage'), closeNotesPage = el('closeNotesPage'),
+			tabNotes = el('tabNotes'), tabJournals = el('tabJournals'), notesContent = el('notesContent'),
+			viewNotesBtn = el('viewNotesBtn'), viewJournalsBtn = el('viewJournalsBtn'),
+			clearAllHistory = el('clearAllHistory');
+
+		// open notes overlay (optionally select tab)
+		function openNotesPage(tab = 'notes') {
+			renderNotesTab(tab);
+			notesPage.style.display = 'block';
+			// highlight selected tab visually (simple)
+			tabNotes.classList.toggle('bg-rose-200', tab==='notes');
+			tabJournals.classList.toggle('bg-rose-200', tab==='journals');
+		}
+		function closeNotes() { notesPage.style.display = 'none'; tabNotes.classList.remove('bg-rose-200'); tabJournals.classList.remove('bg-rose-200'); }
+
+		viewNotesBtn.addEventListener('click', ()=> openNotesPage('notes'));
+		viewJournalsBtn.addEventListener('click', ()=> openNotesPage('journals'));
+		closeNotesPage.addEventListener('click', closeNotes);
+
+		tabNotes.addEventListener('click', ()=> renderNotesTab('notes'));
+		tabJournals.addEventListener('click', ()=> renderNotesTab('journals'));
+
+		// render functions
+		function fmtTs(ts) { try { return new Date(ts).toLocaleString(); } catch(e){ return ''; } }
+
+		function renderNotesTab(which) {
+			const notesHist = loadJSON(LS.notesHistory) || [];
+			const journalsHist = loadJSON(LS.journalHistory) || [];
+			notesContent.innerHTML = ''; // clear
+
+			if (which === 'notes') {
+				if (!notesHist.length) { notesContent.innerHTML = '<div class="small-muted">No saved notes yet.</div>'; return; }
+				notesContent.innerHTML = notesHist.map((n, i) => `
+					<div class="p-3 card">
+						<div class="flex items-start justify-between">
+							<div>
+								<div class="small-muted text-xs">${fmtTs(n.ts)}</div>
+								<div class="mt-2">${escapeHtml(n.text).replace(/\n/g,'<br/>')}</div>
+							</div>
+							<div class="flex flex-col gap-2">
+								<button data-del-note="${i}" class="action-btn">Del</button>
+							</div>
+						</div>
+					</div>
+				`).join('');
+				return;
+			}
+
+			// journals tab
+			if (!journalsHist.length) { notesContent.innerHTML = '<div class="small-muted">No saved journals yet.</div>'; return; }
+			notesContent.innerHTML = journalsHist.map((n, i) => `
+				<div class="p-3 card">
+					<div class="flex items-start justify-between">
+						<div>
+							<div class="small-muted text-xs">${fmtTs(n.ts)}</div>
+							<div class="mt-2">${escapeHtml(n.text).replace(/\n/g,'<br/>')}</div>
+						</div>
+						<div class="flex flex-col gap-2">
+							<button data-del-journal="${i}" class="action-btn">Del</button>
+						</div>
+					</div>
+				</div>
+			`).join('');
+		}
+
+		// helper to escape HTML when rendering user text
+		function escapeHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+		// delegation inside notesContent for deleting individual entries
+		notesContent.addEventListener('click', (e) => {
+			const btn = e.target.closest('button');
+			if (!btn) return;
+			// delete note
+			if (btn.dataset.delNote) {
+				const idx = +btn.dataset.delNote;
+				if (!confirm('Delete this note?')) return;
+				const h = loadJSON(LS.notesHistory) || [];
+				h.splice(idx,1); saveJSON(LS.notesHistory, h); renderNotesTab('notes'); return;
+			}
+			// delete journal
+			if (btn.dataset.delJournal) {
+				const idx = +btn.dataset.delJournal;
+				if (!confirm('Delete this journal entry?')) return;
+				const h = loadJSON(LS.journalHistory) || [];
+				h.splice(idx,1); saveJSON(LS.journalHistory, h); renderNotesTab('journals'); return;
+			}
+		});
+
+		// clear all history button
+		clearAllHistory.addEventListener('click', ()=> {
+			if (!confirm('Clear ALL saved notes and journals? This cannot be undone.')) return;
+			saveJSON(LS.notesHistory, []); saveJSON(LS.journalHistory, []); renderNotesTab('notes');
+		});
+
+		// ensure journal & note current values are loaded at init
+		el('affirmation').value = loadJSON(LS.aff) || '';
+		el('journal').value = loadJSON(LS.journal) || '';
+
+		// --- Custom lists: remove optional first item behavior ---
+		// change addListBtn handler: do not include first item when creating a new list
+		// (the handler above already creates newList without adding first item in previous step,
+		//  but to be explicit ensure we ignore listItemInput for initial items)
+		// the create logic above already sets newList.items = [] and only pushed when first existed;
+		// replace that previous push by ignoring first - so ensure code does not add first item:
+		// (If earlier version still pushed first, replace with:)
+		// Add list event already implemented above; to be safe, override here:
+		addListBtn.removeEventListener?.('click', () => {}); // noop safe in older browsers
+		addListBtn.addEventListener('click', () => {
+			const title = listTitle.value.trim() || 'Untitled';
+			const type = listType.value;
+			const lists = loadJSON(LS.customLists) || [];
+			const newList = { id: Date.now(), title, type, items: [] }; // start empty, do not use listItemInput
+			lists.unshift(newList);
+			saveJSON(LS.customLists, lists);
+			listTitle.value = ''; // optional first item removed
+			renderCustomLists();
+		});
+
+		// render each custom list as its own card inside #userListsContainer
+		function renderCustomLists() {
+			const lists = loadJSON(LS.customLists) || [];
+			if (!lists.length) { userListsContainer.innerHTML = '<div class="small-muted">No custom lists yet.</div>'; return; }
+			userListsContainer.innerHTML = lists.map(lst => {
+				const itemsHtml = lst.items.map((it, idx) => {
+					if (lst.type === 'checklist') {
+						return `<li class="flex items-center justify-between custom-list" data-list="${lst.id}" data-idx="${idx}">
+							<label class="flex items-center gap-2"><input type="checkbox" data-toggle="${lst.id}" data-idx="${idx}" ${it.done? 'checked':''}/> <span>${it.text}</span></label>
+							<div><button data-del-item="${lst.id}" data-idx="${idx}" class="action-btn">Del</button></div>
+						</li>`;
+					}
+					return `<li class="flex items-start justify-between custom-list" data-list="${lst.id}" data-idx="${idx}">
+						<div class="small-muted">${it.text}</div>
+						<div><button data-del-item="${lst.id}" data-idx="${idx}" class="action-btn">Del</button></div>
+					</li>`;
+				}).join('');
+				const listHtml = lst.type === 'numbered' ? `<ol class="pl-4 space-y-1">${itemsHtml}</ol>` : `<ul class="pl-4 space-y-1">${itemsHtml}</ul>`;
+				// render as a separate card
+				return `<div class="card p-4">
+					<div class="flex items-center justify-between">
+						<strong>${lst.title}</strong>
+						<div class="flex gap-2">
+							<button data-add-item="${lst.id}" class="action-btn">Add item</button>
+							<button data-clear-list="${lst.id}" class="action-btn">Clear</button>
+							<button data-del-list="${lst.id}" class="action-btn">Delete</button>
+						</div>
+					</div>
+					<div class="mt-3">${listHtml}</div>
+				</div>`;
+			}).join('');
+		}
+
+		// delegation for actions now listens on userListsContainer
+		userListsContainer.addEventListener('click', (e) => {
+			// use closest so clicks on inner elements still map to the button
+			const btn = e.target.closest('button');
+			if (!btn) return;
+			// add item
+			if (btn.dataset.addItem) {
+				const id = +btn.dataset.addItem;
+				const text = prompt('Item text:'); if (!text) return;
+				const lists = loadJSON(LS.customLists) || []; const idx = lists.findIndex(l=>l.id===id); if (idx<0) return;
+				const lst = lists[idx];
+				if (lst.type === 'checklist') lst.items.push({ text, done: false }); else lst.items.push({ text });
+				saveJSON(LS.customLists, lists); renderCustomLists();
+				return;
+			}
+			// delete item
+			if (btn.dataset.delItem) {
+				const id = +btn.dataset.delItem, i = +btn.dataset.idx;
+				if (!confirm('Delete this item?')) return;
+				const lists = loadJSON(LS.customLists) || []; const idx = lists.findIndex(l=>l.id===id); if (idx<0) return;
+				lists[idx].items.splice(i,1); saveJSON(LS.customLists, lists); renderCustomLists();
+				return;
+			}
+			// delete list
+			if (btn.dataset.delList) {
+				const id = +btn.dataset.delList;
+				if (!confirm('Delete this entire list?')) return;
+				let lists = loadJSON(LS.customLists) || []; lists = lists.filter(l=>l.id!==id); saveJSON(LS.customLists, lists); renderCustomLists();
+				return;
+			}
+			// clear list
+			if (btn.dataset.clearList) {
+				const id = +btn.dataset.clearList;
+				if (!confirm('Clear all items in this list?')) return;
+				const lists = loadJSON(LS.customLists) || []; const idx = lists.findIndex(l=>l.id===id); if (idx<0) return;
+				lists[idx].items = []; saveJSON(LS.customLists, lists); renderCustomLists();
+				return;
+			}
+		});
+
+		// handle checkbox change on lists (use closest input)
+		userListsContainer.addEventListener('change', (e) => {
+			const input = e.target.closest('input[type="checkbox"]');
+			if (!input) return;
+			if (input.dataset.toggle) {
+				const id = +input.dataset.toggle, i = +input.dataset.idx;
+				const lists = loadJSON(LS.customLists) || []; const lst = lists.find(l=>l.id===id); if (!lst) return;
+				lst.items[i].done = !!input.checked; saveJSON(LS.customLists, lists); renderCustomLists();
+			}
+		});
+
+		clearAllLists.addEventListener('click', () => { if (!confirm('Clear all custom lists?')) return; saveJSON(LS.customLists, []); renderCustomLists(); });
+
+		// initial render
+		renderCustomLists();
+
+		// IDEAS / creative: consistent data attr and persistent
+		const spinBtn = el('spinBtn'), ideasEl = el('ideas'), saveIdea = el('saveIdea'), addIdea = el('addIdea');
+		const sampleIdeas = ['Draw a cute dog portrait','Make a sticker sheet', 'Learn a new braid', '30-min reading', 'Science experiment','Paint with watercolors','Write a short poem','Try a new hairstyle'];
+		function renderIdeas() {
+			const a = loadJSON(LS.ideas) || [];
+			ideasEl.innerHTML = a.map((i, idx) => `
+				<li class="flex items-center justify-between">
+					<span class="small-muted">${i}</span>
+					<button data-del-idea="${idx}" class="action-btn">Del</button>
+				</li>`).join('');
+		}
+		spinBtn.addEventListener('click', ()=> alert('Try: ' + sampleIdeas[Math.floor(Math.random()*sampleIdeas.length)]));
+		addIdea.addEventListener('click', ()=> {
+			const v = saveIdea.value.trim(); if (!v) return;
+			const a = loadJSON(LS.ideas) || []; a.unshift(v); saveJSON(LS.ideas, a); saveIdea.value=''; renderIdeas();
+		});
+		ideasEl.addEventListener('click', (e) => {
+			const idx = e.target.dataset.delIdea;
+			if (idx === undefined) return;
+			if (!confirm('Delete this idea?')) return;
+			const a = loadJSON(LS.ideas) || [];
+			a.splice(+idx,1);
+			saveJSON(LS.ideas, a);
+			renderIdeas();
+		});
+		renderIdeas();
+	</script>
+</body>
+</html>
